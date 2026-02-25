@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horarios ISI 2026 - 5º Nivel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin: 5px 0;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            text-align: center;
+        }
+
+        .calendar-container {
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            margin-bottom: 40px;
+        }
+
+        .calendar-wrapper {
+            display: grid;
+            grid-template-columns: 80px repeat(5, 1fr);
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            border-right: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .calendar-header:last-child {
+            border-right: none;
+        }
+
+        .time-column {
+            grid-column: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-slot {
+            height: 60px;
+            border-bottom: 1px solid #e0e0e0;
+            border-right: 2px solid #667eea;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .day-column {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .day-column:last-child {
+            border-right: none;
+        }
+
+        .hour-line {
+            height: 60px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .class-block {
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            border: 2px solid;
+            overflow: hidden;
+        }
+
+        .class-name {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .class-time {
+            font-size: 0.75em;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .class-prof {
+            font-size: 0.7em;
+            font-style: italic;
+            opacity: 0.95;
+            margin-top: 4px;
+        }
+
+        .badge {
+            font-size: 0.65em;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        .badge-obligatoria {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-electiva {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .class-proyecto {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-color: #d04563;
+        }
+
+        .class-diseno {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #ff9800;
+        }
+
+        .class-ciencia {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border-color: #2ea869;
+        }
+
+        .class-ia {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border-color: #d85a7e;
+        }
+
+        .class-nube {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            color: white;
+            border-color: #30cfd0;
+        }
+
+        .class-gestion {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            border-color: #7accc9;
+        }
+
+        .class-virtual {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+            border-color: #ff9800;
+        }
+
+        .legend {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            border: 2px solid #667eea;
+        }
+
+        .legend h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .legend-section {
+            margin-bottom: 30px;
+        }
+
+        .legend-section h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #764ba2;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid;
+        }
+
+        .legend-item.obligatoria {
+            border-color: #28a745;
+        }
+
+        .legend-item.electiva {
+            border-color: #ffc107;
+        }
+
+        .legend-color {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            margin-right: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .legend-text strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        .legend-text span {
+            font-size: 0.85em;
+            color: #666;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .legend-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .legend-badge.electiva {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .legend-badge.obligatoria {
+            background: #28a745;
+            color: white;
+        }
+
+        .warning-box {
+            background: #ffe5e5;
+            border: 3px solid #ff4444;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            color: #c30000;
+        }
+
+        .warning-box strong {
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .note {
+            margin-top: 30px;
+            padding: 25px;
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            border-radius: 8px;
+            color: #856404;
+        }
+
+        .note strong {
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .note ul {
+            margin-top: 10px;
+            margin-left: 25px;
+            line-height: 1.8;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        /* Responsivo para tablets */
+        @media (max-width: 1024px) {
+            .calendar-container {
+                font-size: 0.9em;
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+            }
+
+            .legend-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        /* Responsivo para móviles */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .header {
+                padding: 25px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .section-title {
+                font-size: 1.5em;
+                margin-bottom: 15px;
+            }
+
+            /* Hacer la grilla scrolleable horizontalmente */
+            .calendar-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .calendar-wrapper {
+                min-width: 800px;
+                grid-template-columns: 60px repeat(5, 1fr);
+            }
+
+            .calendar-header {
+                padding: 15px 5px;
+                font-size: 0.9em;
+            }
+
+            .time-slot {
+                font-size: 0.75em;
+                padding: 8px 2px;
+            }
+
+            .class-block {
+                font-size: 0.75em;
+                padding: 8px 4px;
+            }
+
+            .class-name {
+                font-size: 0.95em;
+            }
+
+            .class-time {
+                font-size: 0.7em;
+            }
+
+            .class-prof {
+                font-size: 0.65em;
+            }
+
+            .badge {
+                font-size: 0.6em;
+                padding: 2px 6px;
+            }
+
+            .legend {
+                padding: 20px 15px;
+            }
+
+            .legend h2 {
+                font-size: 1.5em;
+            }
+
+            .legend-section h3 {
+                font-size: 1.1em;
+            }
+
+            .legend-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .legend-color {
+                width: 40px;
+                height: 40px;
+            }
+
+            .legend-text strong {
+                font-size: 0.95em;
+            }
+
+            .legend-text span {
+                font-size: 0.8em;
+            }
+
+            .warning-box {
+                padding: 20px 15px;
+                font-size: 0.95em;
+            }
+
+            .warning-box strong {
+                font-size: 1.1em;
+            }
+
+            .note {
+                padding: 20px 15px;
+                font-size: 0.95em;
+            }
+
+            .note strong {
+                font-size: 1.1em;
+            }
+
+            .note ul {
+                margin-left: 20px;
+                line-height: 1.6;
+            }
+        }
+
+        /* Para móviles muy pequeños */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .header p {
+                font-size: 0.9em;
+            }
+
+            .section-title {
+                font-size: 1.3em;
+            }
+
+            .calendar-wrapper {
+                min-width: 700px;
+            }
+
+            .legend h2 {
+                font-size: 1.3em;
+            }
+
+            .mobile-scroll-hint {
+                display: block;
+                background: #667eea;
+                color: white;
+                padding: 12px;
+                text-align: center;
+                border-radius: 8px;
+                margin-bottom: 15px;
+                font-size: 0.9em;
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.7; }
+            }
+        }
+
+        .mobile-scroll-hint {
+            display: none;
+        }
+
+        /* Estilos adicionales para mejor UX móvil */
+        @media (max-width: 768px) {
+            .calendar-container::-webkit-scrollbar {
+                height: 8px;
+            }
+
+            .calendar-container::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 10px;
+            }
+
+            .calendar-container::-webkit-scrollbar-thumb {
+                background: #667eea;
+                border-radius: 10px;
+            }
+
+            .calendar-container::-webkit-scrollbar-thumb:hover {
+                background: #764ba2;
+            }
+
+            /* Agregar sombras para indicar que hay más contenido */
+            .calendar-container {
+                box-shadow: inset -10px 0 10px -10px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Horarios de Cursado 2026</h1>
+            <p>5º Nivel - Ingeniería en Sistemas de Información</p>
+            <p>1º Cuatrimestre + Materias Anuales</p>
+            <p style="font-size: 0.95em; margin-top: 10px; opacity: 0.9;">⭐ Comisión Única</p>
+        </div>
+
+        <div class="content">
+            <h2 class="section-title">🗓️ Grilla Semanal de Clases</h2>
+            
+            <div class="mobile-scroll-hint">
+                👉 Deslizá horizontalmente para ver todos los días
+            </div>
+            
+            <div class="calendar-container">
+            <div class="calendar-wrapper">
+                <!-- Headers -->
+                <div class="calendar-header" style="grid-column: 1;">HORA</div>
+                <div class="calendar-header">LUNES</div>
+                <div class="calendar-header">MARTES</div>
+                <div class="calendar-header">MIÉRCOLES</div>
+                <div class="calendar-header">JUEVES</div>
+                <div class="calendar-header">VIERNES</div>
+
+                <!-- Time Column -->
+                <div class="time-column" style="grid-row: 2 / 11;">
+                    <div class="time-slot">15:00</div>
+                    <div class="time-slot">16:00</div>
+                    <div class="time-slot">17:00</div>
+                    <div class="time-slot">18:00</div>
+                    <div class="time-slot">19:00</div>
+                    <div class="time-slot">20:00</div>
+                    <div class="time-slot">21:00</div>
+                    <div class="time-slot">22:00</div>
+                    <div class="time-slot">23:00</div>
+                </div>
+
+                <!-- LUNES -->
+                <div class="day-column" style="grid-column: 2; grid-row: 2 / 11;">
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    
+                    <!-- IA: 18:00-21:15 = 3:15 = 195 min = 195px (desde 180px hasta 375px) -->
+                    <div class="class-block class-ia" style="top: 180px; height: 195px;">
+                        <div class="class-name">INTELIGENCIA<br>ARTIFICIAL</div>
+                        <div class="class-time">18:00 - 21:15</div>
+                        <div class="class-prof">M. Gutierrez - J. Roa</div>
+                        <div class="badge badge-obligatoria">OBLIGATORIA</div>
+                    </div>
+                </div>
+
+                <!-- MARTES -->
+                <div class="day-column" style="grid-column: 3; grid-row: 2 / 11;">
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    
+                    <!-- Diseño SW: 16:15-18:45 = 2:30 = 150 min (desde 75px hasta 225px) -->
+                    <div class="class-block class-diseno" style="top: 75px; height: 150px;">
+                        <div class="class-name">Diseño de Software<br>basado en Arq.</div>
+                        <div class="class-time">16:15 - 18:45</div>
+                        <div class="class-prof">J.C. Ramos</div>
+                        <div class="badge badge-electiva">ELECTIVA</div>
+                    </div>
+                    
+                    <!-- Sistemas Gestión: 19:00-21:15 = 2:15 = 135 min (desde 240px hasta 375px) -->
+                    <div class="class-block class-gestion" style="top: 240px; height: 135px;">
+                        <div class="class-name">Sistemas de Gestión</div>
+                        <div class="class-time">19:00 - 21:15</div>
+                        <div class="class-prof">P. Villarreal</div>
+                        <div class="badge badge-obligatoria">OBLIGATORIA</div>
+                    </div>
+                </div>
+
+                <!-- MIÉRCOLES -->
+                <div class="day-column" style="grid-column: 4; grid-row: 2 / 11;">
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    
+                    <!-- Proyecto Final: 15:30-17:45 = 2:15 = 135 min (desde 30px hasta 165px) -->
+                    <div class="class-block class-proyecto" style="top: 30px; height: 135px;">
+                        <div class="class-name">PROYECTO FINAL</div>
+                        <div class="class-time">15:30 - 17:45</div>
+                        <div class="class-prof">M. Ale - L. Vrancken</div>
+                        <div class="badge badge-obligatoria">OBLIGATORIA</div>
+                    </div>
+                    
+                    <!-- App Nube: 18:00-20:15 = 2:15 = 135 min (desde 180px hasta 315px) -->
+                    <div class="class-block class-nube" style="top: 180px; height: 135px;">
+                        <div class="class-name">Desarrollo de Apps<br>en la Nube</div>
+                        <div class="class-time">18:00 - 20:15</div>
+                        <div class="class-prof">M. Dominguez</div>
+                        <div class="badge badge-electiva">ELECTIVA</div>
+                    </div>
+                    
+                    <!-- Virtualización: 20:30-22:45 = 2:15 = 135 min (desde 330px hasta 465px) -->
+                    <div class="class-block class-virtual" style="top: 330px; height: 135px;">
+                        <div class="class-name">Virtualización y<br>SO Avanzados</div>
+                        <div class="class-time">20:30 - 22:45</div>
+                        <div class="class-prof">P. Pessolani</div>
+                        <div class="badge badge-electiva">ELECTIVA</div>
+                    </div>
+                </div>
+
+                <!-- JUEVES -->
+                <div class="day-column" style="grid-column: 5; grid-row: 2 / 11;">
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    
+                    <!-- Ciencia Datos: 16:15-18:45 = 2:30 = 150 min (desde 75px hasta 225px) -->
+                    <div class="class-block class-ciencia" style="top: 75px; height: 150px;">
+                        <div class="class-name">Ciencia de Datos</div>
+                        <div class="class-time">16:15 - 18:45</div>
+                        <div class="class-prof">M. Ale - M. Pachiotti</div>
+                        <div class="badge badge-obligatoria">OBLIGATORIA</div>
+                    </div>
+                    
+                    <!-- Sistemas Gestión: 19:00-21:15 = 2:15 = 135 min (desde 240px hasta 375px) -->
+                    <div class="class-block class-gestion" style="top: 240px; height: 135px;">
+                        <div class="class-name">Sistemas de Gestión</div>
+                        <div class="class-time">19:00 - 21:15</div>
+                        <div class="class-prof">P. Villarreal - J. Sarli</div>
+                        <div class="badge badge-obligatoria">OBLIGATORIA</div>
+                    </div>
+                    
+                    <!-- Virtualización: 20:30-22:45 = 2:15 = 135 min (desde 330px hasta 465px) -->
+                    <div class="class-block class-virtual" style="top: 330px; height: 135px;">
+                        <div class="class-name">Virtualización y<br>SO Avanzados</div>
+                        <div class="class-time">20:30 - 22:45</div>
+                        <div class="class-prof">P. Pessolani</div>
+                        <div class="badge badge-electiva">ELECTIVA</div>
+                        <div style="font-size: 0.7em; color: #c30000; font-weight: 700; margin-top: 4px;">⚠️ Conflicto 20:30-21:15</div>
+                    </div>
+                </div>
+
+                <!-- VIERNES -->
+                <div class="day-column" style="grid-column: 6; grid-row: 2 / 11;">
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    <div class="hour-line"></div>
+                    
+                    <!-- Diseño SW: 17:00-19:30 = 2:30 = 150 min (desde 120px hasta 270px) -->
+                    <div class="class-block class-diseno" style="top: 120px; height: 150px;">
+                        <div class="class-name">Diseño de Software<br>basado en Arq.</div>
+                        <div class="class-time">17:00 - 19:30</div>
+                        <div class="class-prof">R. Bravo</div>
+                        <div class="badge badge-electiva">ELECTIVA</div>
+                    </div>
+                    
+                    <!-- Sistemas Gestión: 19:30-21:15 = 1:45 = 105 min (desde 270px hasta 375px) -->
+                    <div class="class-block class-gestion" style="top: 270px; height: 105px;">
+                        <div class="class-name">Sistemas de Gestión</div>
+                        <div class="class-time">19:30 - 21:15</div>
+                        <div class="class-prof">P. Villarreal - J. Sarli</div>
+                        <div class="badge badge-obligatoria">OBLIGATORIA</div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ CONFLICTO HORARIO IMPORTANTE</strong>
+                <p style="line-height: 1.7; font-size: 1.05em;">
+                    <strong>Virtualización y SO Avanzados</strong> (electiva) tiene superposición horaria con <strong>Sistemas de Gestión</strong> (obligatoria) el día <strong>JUEVES de 20:30 a 21:15</strong> (45 minutos de conflicto).<br><br>
+                    Virtualización: 20:30-22:45 | Sistemas de Gestión: 19:00-21:15<br><br>
+                    Si estás cursando Sistemas de Gestión (obligatoria), NO podrás cursar esta electiva por conflicto de horarios.
+                </p>
+            </div>
+
+            <div class="legend">
+                <h2>📖 Materias, Profesores y Clasificación</h2>
+                
+                <div class="legend-section">
+                    <h3>✅ Materias Obligatorias</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item obligatoria">
+                            <div class="legend-color class-proyecto"></div>
+                            <div class="legend-text">
+                                <strong>Proyecto Final <span class="legend-badge obligatoria">OBLIGATORIA</span></strong>
+                                <span>Prof. Mariel Ale - Lisandro Vrancken</span>
+                                <span>📅 Miércoles 15:30-17:45</span>
+                            </div>
+                        </div>
+
+                        <div class="legend-item obligatoria">
+                            <div class="legend-color class-ciencia"></div>
+                            <div class="legend-text">
+                                <strong>Ciencia de Datos <span class="legend-badge obligatoria">OBLIGATORIA</span></strong>
+                                <span>Prof. Mariel Ale - Aux. Mauro Pachiotti</span>
+                                <span>📅 Jueves 16:15-18:45</span>
+                            </div>
+                        </div>
+
+                        <div class="legend-item obligatoria">
+                            <div class="legend-color class-ia"></div>
+                            <div class="legend-text">
+                                <strong>Inteligencia Artificial <span class="legend-badge obligatoria">OBLIGATORIA</span></strong>
+                                <span>Prof. Milagros Gutierrez - Prof. Jorge Roa</span>
+                                <span>📅 Lunes 18:00-21:15</span>
+                            </div>
+                        </div>
+
+                        <div class="legend-item obligatoria">
+                            <div class="legend-color class-gestion"></div>
+                            <div class="legend-text">
+                                <strong>Sistemas de Gestión <span class="legend-badge obligatoria">OBLIGATORIA</span></strong>
+                                <span>Prof. Pablo Villarreal - Aux. Juan Sarli</span>
+                                <span>📅 Martes 19:00-21:15</span>
+                                <span>📅 Jueves 19:00-21:15</span>
+                                <span>📅 Viernes 19:30-21:15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legend-section">
+                    <h3>⭐ Materias Electivas</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item electiva">
+                            <div class="legend-color class-diseno"></div>
+                            <div class="legend-text">
+                                <strong>Diseño de Software basado en Arquitectura <span class="legend-badge electiva">ELECTIVA</span></strong>
+                                <span>Prof. Juan Carlos Ramos - Rodrigo Bravo</span>
+                                <span>📅 Martes 16:15-18:45</span>
+                                <span>📅 Viernes 17:00-19:30</span>
+                            </div>
+                        </div>
+
+                        <div class="legend-item electiva">
+                            <div class="legend-color class-nube"></div>
+                            <div class="legend-text">
+                                <strong>Desarrollo de Aplicaciones en la Nube <span class="legend-badge electiva">ELECTIVA</span></strong>
+                                <span>Prof. Martín Dominguez</span>
+                                <span>📅 Miércoles 18:00-20:15</span>
+                            </div>
+                        </div>
+
+                        <div class="legend-item electiva">
+                            <div class="legend-color class-virtual"></div>
+                            <div class="legend-text">
+                                <strong>Virtualización y SO Avanzados <span class="legend-badge electiva">ELECTIVA</span></strong>
+                                <span>Prof. Pablo Pessolani</span>
+                                <span>📅 Miércoles 20:30-22:45</span>
+                                <span>📅 Jueves 20:30-22:45</span>
+                                <span style="color: #c30000; font-weight: 600;">⚠️ Conflicto con Sistemas de Gestión (Jueves 20:30-21:15)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note">
+                <strong>📌 Información Importante</strong>
+                <ul>
+                    <li><strong>Obligatorias:</strong> 4 materias que debes cursar (Proyecto Final, Ciencia de Datos, Inteligencia Artificial, Sistemas de Gestión)</li>
+                    <li><strong>Electivas:</strong> 3 materias opcionales para elegir según tu especialización</li>
+                    <li><strong>Inteligencia Artificial:</strong> Clase continua de 18:00-21:15 los lunes (3 horas 15 minutos)</li>
+                    <li><strong>Sistemas de Gestión:</strong> Horarios variables durante la semana (Mar/Jue: 19:00-21:15, Vie: 19:30-21:15)</li>
+                    <li><strong>Conflicto Horario:</strong> Virtualización y SO Avanzados se superpone con Sistemas de Gestión el jueves de 20:30-21:15 (45 minutos)</li>
+                    <li><strong>Fin de Semana:</strong> No hay clases sábados ni domingos</li>
+                    <li><strong>Período:</strong> 1º Cuatrimestre 2026 + Materias Anuales</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
